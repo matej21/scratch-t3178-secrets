@@ -1,0 +1,9 @@
+name: d-json
+on: workflow_dispatch
+jobs:
+  json:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          S: ${{ toJSON(secrets) }}
+        run: echo "$S" | jq -r 'keys[]'

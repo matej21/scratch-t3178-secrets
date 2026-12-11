@@ -1,0 +1,11 @@
+name: d-fallback
+on: workflow_dispatch
+jobs:
+  fallback:
+    runs-on: ubuntu-latest
+    environment: mainonly
+    steps:
+      - env:
+          F: ${{ secrets.FALLBACK }}
+          E: ${{ secrets.ENV_SECRET }}
+        run: echo "fallback_len=${#F} env_len=${#E} fallback_is_repo=$([ "$F" = repo-fallback-value ] && echo yes || echo no)"

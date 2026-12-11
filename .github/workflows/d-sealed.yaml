@@ -1,0 +1,10 @@
+name: d-sealed
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: mainonly
+    steps:
+      - env:
+          S: ${{ secrets.SEALED_TEST }}
+        run: echo "sealed_matches=$([ "$S" = sealed-value-123 ] && echo yes || echo no)"

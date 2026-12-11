@@ -1,0 +1,18 @@
+name: branch-env
+on:
+  push:
+    branches-ignore: [main]
+jobs:
+  try-env:
+    runs-on: ubuntu-latest
+    environment: mainonly
+    steps:
+      - env:
+          E: ${{ secrets.ENV_SECRET }}
+        run: echo "env_len=${#E}"
+  repo-level:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          R: ${{ secrets.REPO_ONLY }}
+        run: echo "repo_len=${#R}"

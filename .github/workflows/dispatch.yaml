@@ -1,0 +1,49 @@
+name: dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      plain:
+        type: string
+      masked:
+        type: string
+jobs:
+  inputs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: plain echo
+        run: echo "plain=${{ inputs.plain }}"
+      - name: mask via env then echo
+        env:
+          V: ${{ inputs.masked }}
+        run: |
+          echo "::add-mask::$V"
+          echo "masked=$V"
+  token-writes-env-secret:
+    runs-on: ubuntu-latest
+    permissions: write-all
+    steps:
+      - name: read env public key with GITHUB_TOKEN
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/environments/devlike/secrets/public-key --jq .key_id || echo "READ_PUBLIC_KEY_FAILED"
+      - name: set env secret with GITHUB_TOKEN
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh secret set FROM_TOKEN --env devlike --body dummy -R ${{ github.repository }} || echo "SET_ENV_SECRET_FAILED"
+      - name: set repo secret with GITHUB_TOKEN
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh secret set FROM_TOKEN_REPO --body dummy -R ${{ github.repository }} || echo "SET_REPO_SECRET_FAILED"
+  secrets-json-and-fallback:
+    runs-on: ubuntu-latest
+    environment: mainonly
+    steps:
+      - name: secret names visible to an env job via toJSON(secrets)
+        env:
+          S: ${{ toJSON(secrets) }}
+        run: echo "$S" | jq -r 'keys[]'
+      - name: fallback to repo secret when env lacks it
+        env:
+          F: ${{ secrets.FALLBACK }}
+          E: ${{ secrets.ENV_SECRET }}
+        run: echo "fallback_len=${#F} env_len=${#E} fallback_is_repo=$([ "$F" = repo-fallback-value ] && echo yes || echo no)"

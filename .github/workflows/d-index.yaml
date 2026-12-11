@@ -1,0 +1,20 @@
+name: d-index
+on: workflow_dispatch
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.n.outputs.list }}
+    steps:
+      - id: n
+        run: echo 'list=["REPO_ONLY","FALLBACK","MISSING_ONE"]' >> "$GITHUB_OUTPUT"
+  upload:
+    needs: names
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        name: ${{ fromJSON(needs.names.outputs.list) }}
+    steps:
+      - env:
+          V: ${{ secrets[matrix.name] }}
+        run: echo "${{ matrix.name }} len=${#V}"

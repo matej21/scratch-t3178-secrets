@@ -1,0 +1,20 @@
+name: d-inputs
+on:
+  workflow_dispatch:
+    inputs:
+      plain:
+        type: string
+      masked:
+        type: string
+jobs:
+  inputs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: plain echo
+        run: echo "plain=${{ inputs.plain }}"
+      - name: mask via env then echo
+        env:
+          V: ${{ inputs.masked }}
+        run: |
+          echo "::add-mask::$V"
+          echo "masked=$V"

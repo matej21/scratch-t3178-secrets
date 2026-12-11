@@ -1,0 +1,25 @@
+name: d-token
+on:
+  workflow_dispatch:
+    inputs:
+      plain:
+        type: string
+      masked:
+        type: string
+jobs:
+  token-writes-env-secret:
+    runs-on: ubuntu-latest
+    permissions: write-all
+    steps:
+      - name: read env public key with GITHUB_TOKEN
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/environments/devlike/secrets/public-key --jq .key_id || echo "READ_PUBLIC_KEY_FAILED"
+      - name: set env secret with GITHUB_TOKEN
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh secret set FROM_TOKEN --env devlike --body dummy -R ${{ github.repository }} || echo "SET_ENV_SECRET_FAILED"
+      - name: set repo secret with GITHUB_TOKEN
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh secret set FROM_TOKEN_REPO --body dummy -R ${{ github.repository }} || echo "SET_REPO_SECRET_FAILED"
